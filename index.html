@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Lift &amp; Glow — Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f5f6; --card:#fff; --ink:#111; --muted:#7c7479; --line:#ebe5e8;
+    --pink:#ffd6ec; --pink-deep:#e0559a; --green:#1f8a5b; --green-soft:#e2f4ea;
+    --red:#c93c3c; --red-soft:#fbe7e7; --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;font-size:17px}
+  button,input{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 16px 120px;min-height:100vh}
+
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{height:36px;border-radius:9px;display:block}
+  .top .t{font-weight:600;color:var(--muted);font-size:14px}
+  .back{border:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
+
+  h1{font-size:26px;margin:4px 0 4px;font-weight:700}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+
+  /* home */
+  .home{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  .tile{border:0;border-radius:22px;padding:22px 16px;min-height:150px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:12px;font-size:19px;font-weight:700;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:transform .1s}
+  .tile:active{transform:scale(.97)}
+  .tile .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.55)}
+  .tile small{display:block;font-size:13.5px;font-weight:500;opacity:.75;margin-top:3px}
+  .tile.in{background:#dff3e8}
+  .tile.out{background:#fde3e3}
+  .tile.stock{background:var(--pink)}
+  .tile.cash{background:#111;color:#fff}
+  .tile.cash .ic{background:rgba(255,255,255,.12)}
+
+  /* search */
+  .search{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;margin-bottom:12px;font-size:16px}
+  .search:focus,.fin:focus{outline:none;border-color:var(--ink)}
+
+  /* item rows */
+  .list{display:grid;gap:10px}
+  .row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{display:block;font-size:17px;font-weight:600;line-height:1.25;word-break:break-word}
+  .row .nm small{color:var(--muted);font-size:13.5px}
+  .row.changed.in{border-color:#9fd8ba;background:#f4fbf7}
+  .row.changed.out{border-color:#f0b2b2;background:#fdf6f6}
+  .stepper{display:flex;align-items:center;gap:6px;flex:none}
+  .stepper button{width:44px;height:44px;border-radius:13px;border:0;font-size:26px;font-weight:600;line-height:1;background:#f1edef}
+  .stepper button.plus{background:var(--green-soft);color:var(--green)}
+  .stepper button.minus{background:var(--red-soft);color:var(--red)}
+  .stepper .val{width:46px;text-align:center;font-size:21px;font-weight:700}
+  .val.pos{color:var(--green)} .val.neg{color:var(--red)} .val.zero{color:#c7bfc3}
+
+  /* stock page */
+  .qty{font-size:24px;font-weight:700;min-width:40px;text-align:right}
+  .qty.zero{color:var(--red)}
+  .pencil{width:44px;height:44px;border-radius:13px;border:0;background:#f1edef;display:grid;place-items:center;flex:none}
+  .pencil svg{width:20px;height:20px}
+  .total{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .total b{font-size:22px}
+  .addbtn{width:100%;border:2px dashed #cfc6cb;background:#fff;border-radius:16px;padding:16px;font-weight:700;font-size:17px;margin-bottom:12px}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px;background:#fff;border-radius:16px;border:2px solid var(--line)}
+  .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+  /* floating save — bottom left */
+  .fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:18px;padding:16px 24px;font-size:18px;font-weight:700;background:#111;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+  .fab:disabled{background:#cfc8cc;box-shadow:none}
+  .fab .badge{background:var(--pink);color:#111;border-radius:999px;padding:1px 9px;font-size:15px}
+
+  /* forms */
+  .fin{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff;font-size:17px}
+  label.lbl{display:block;font-weight:600;margin:14px 2px 6px;font-size:15px}
+  .btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;background:#111;color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn.danger{background:var(--red-soft);color:var(--red)}
+  .btn:disabled{opacity:.5}
+  .rowbtns{display:flex;gap:10px;margin-top:18px}
+  .qtyin{display:flex;align-items:center;gap:8px}
+  .qtyin .fin{text-align:center;font-weight:700;font-size:20px}
+  .qtyin button{width:52px;height:52px;flex:none;border-radius:14px;border:0;font-size:26px;font-weight:600;background:#f1edef}
+  .err{color:var(--red);font-weight:600;min-height:22px;margin-top:10px;font-size:15px}
+
+  .card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px}
+  .hist{margin-top:22px}
+  .hist h3{font-size:15px;color:var(--muted);margin:0 2px 8px;font-weight:600}
+  .hrow{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);font-size:16px}
+  .hrow:first-child{border-top:0}
+  .hrow b{font-weight:700}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(17,17,17,.45);display:grid;place-items:end center;z-index:50;padding:12px}
+  .sheet{background:#fff;border-radius:22px;width:100%;max-width:540px;padding:20px;max-height:90vh;overflow:auto}
+  .sheet h3{margin:0 0 4px;font-size:21px}
+  .sheet p{margin:0;color:var(--muted)}
+
+  .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:90%;text-align:center}
+  .toast.bad{background:var(--red)}
+  .loading{text-align:center;color:var(--muted);padding:60px 0}
+  .spin{width:34px;height:34px;border:4px solid var(--pink);border-top-color:#111;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading"><div class="spin"></div></div></div>
+<div id="fab"></div>
+<div id="layer"></div>
+
+<script>
+const LOGO = "data:image/jpeg;base64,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";
+const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+/* ---------- server bridge (demo data when opened outside Apps Script) ---------- */
+// Google Apps Script data door (saves to the "Lift & Glow – Shift Reports" Google Sheet)
+const API_URL = 'https://script.google.com/macros/s/AKfycbz7otqtpuotEU4vpK16413V2CrE7AXjS40L9Qpje5LGzrtZLQW4Zgod25xcSPtdJYam/exec';
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const IS_DEMO = !IS_GAS && (location.protocol === 'file:' || /[?&]demo\b/.test(location.search));
+async function call(fn, ...args){
+  if (IS_GAS) return new Promise((res, rej)=> google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e))[fn](...args));
+  if (IS_DEMO) { await new Promise(r=>setTimeout(r,250)); return DEMO[fn](...args); }
+  let r;
+  try {
+    r = await fetch(API_URL, { method:'POST', redirect:'follow', credentials:'omit',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+  } catch (e) { throw new Error('No internet connection. Try again.'); }
+  let data; try { data = await r.json(); } catch (e) { throw new Error('The server did not answer. Try again.'); }
+  if (!data.ok) throw new Error(data.error || 'Something went wrong');
+  return data.result;
+}
+let DEMO_ITEMS = [], DEMO_CASH = [];
+const DEMO = {
+  getItems(){ return DEMO_ITEMS.map(x=>({...x})); },
+  addItem(name, qty){ name=String(name).trim(); if(!name) throw new Error('Write the item name');
+    if (DEMO_ITEMS.some(x=>x.name.toLowerCase()===name.toLowerCase())) throw new Error('"'+name+'" is already in the list');
+    DEMO_ITEMS.push({id:'i'+Date.now()+Math.random(), name, qty:Number(qty)||0}); return DEMO.getItems(); },
+  editItem(id, name, qty){ const it=DEMO_ITEMS.find(x=>x.id===id); it.name=name; it.qty=Number(qty)||0; return DEMO.getItems(); },
+  deleteItem(id){ DEMO_ITEMS=DEMO_ITEMS.filter(x=>x.id!==id); return DEMO.getItems(); },
+  saveMovement(mode, ch){ let n=0; DEMO_ITEMS.forEach(it=>{ const v=Number(ch[it.id])||0; if(!v) return; it.qty = mode==='in'? it.qty+v : Math.max(0,it.qty-v); n++; }); return {saved:n, items:DEMO.getItems()}; },
+  saveCash(d,a){ DEMO_CASH.unshift({date:d, amount:Number(a)}); return DEMO_CASH.slice(0,14); },
+  getCash(){ return DEMO_CASH.slice(0,14); }
+};
+
+/* ---------- state ---------- */
+const S = { page:'home', items:null, changes:{}, q:'', cash:null, busy:false };
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => { n = Number(n)||0; return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/,'').replace(/\.$/,''); };
+function today(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function prettyDate(iso){ const [y,m,d]=String(iso).split('-').map(Number); if(!y) return iso;
+  return new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d))); }
+function toast(msg, bad){ const d=document.createElement('div'); d.className='toast'+(bad?' bad':''); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function errMsg(e){ return (e && (e.message||e)) ? String(e.message||e).replace(/^Error:\s*/,'') : 'Something went wrong. Try again.'; }
+const changeCount = () => Object.values(S.changes).filter(v=>v>0).length;
+
+/* ---------- render ---------- */
+function header(title){
+  return `<div class="top">${S.page!=='home'?`<button class="back" data-act="home">← Back</button>`:''}
+    <img class="logo" src="${LOGO}" alt="lift &amp; glow"><span class="t">${title||'Stock'}</span></div>`;
+}
+
+function render(){
+  let h='', fab='';
+  const p=S.page;
+
+  if (p==='home'){
+    h = header() + `<h1>Hi! 👋</h1><p class="sub">What do you want to do?</p>
+      <div class="home">
+        <button class="tile in" data-go="in"><span class="ic">📦</span><span>Add / Received<small>New stock came in</small></span></button>
+        <button class="tile out" data-go="out"><span class="ic">🗑️</span><span>Out / Discard<small>Used up or thrown away</small></span></button>
+        <button class="tile stock" data-go="stock"><span class="ic">📋</span><span>Current Stock<small>See &amp; edit items</small></span></button>
+        <button class="tile cash" data-go="cash"><span class="ic">💵</span><span>Cash<small>Cash in the register</small></span></button>
+      </div>`;
+  }
+
+  else if (p==='in' || p==='out'){
+    const isIn = p==='in';
+    h = header(isIn?'Add / Received':'Out / Discard') +
+      `<h1>${isIn?'📦 Add / Received':'🗑️ Out / Discard'}</h1>
+       <p class="sub">${isIn?'Tap + for every piece that came in.':'Tap − for every piece used or thrown away. Tap + to undo one.'}</p>`;
+    if (!S.items){ h += loading(); }
+    else if (!S.items.length){ h += emptyItems(); }
+    else {
+      h += `<input class="search" id="q" placeholder="🔍 Search items" value="${esc(S.q)}">`;
+      h += `<div class="list" id="list">${itemRows(isIn)}</div>`;
+      const n=changeCount();
+      fab = `<button class="fab" data-act="save" ${n&&!S.busy?'':'disabled'}>${S.busy?'Saving…':'💾 Save'}${n&&!S.busy?` <span class="badge">${n}</span>`:''}</button>`;
+    }
+  }
+
+  else if (p==='stock'){
+    h = header('Current Stock') + `<h1>📋 Current Stock</h1>`;
+    if (!S.items){ h += loading(); }
+    else {
+      const total = S.items.reduce((a,x)=>a+(Number(x.qty)||0),0);
+      h += `<button class="addbtn" data-act="addForm">＋ Add item</button>`;
+      if (!S.items.length){
+        h += `<div class="empty"><b>No items yet</b>Tap <b style="display:inline">＋ Add item</b> and add everything in the store, one by one, with how many there are right now.</div>`;
+      } else {
+        h += `<div class="total"><span>${S.items.length} item${S.items.length===1?'':'s'} · total pieces</span><b>${fmt(total)}</b></div>
+          <input class="search" id="q" placeholder="🔍 Search items" value="${esc(S.q)}">
+          <div class="list" id="list">${stockRows()}</div>`;
+      }
+    }
+  }
+
+  else if (p==='cash'){
+    h = header('Cash') + `<h1>💵 Cash</h1><p class="sub">How much cash is in the register?</p>
+      <div class="card">
+        <label class="lbl" for="cdate">Date</label>
+        <input class="fin" id="cdate" type="date" value="${today()}" max="${today()}">
+        <label class="lbl" for="camt">Cash in register (AED)</label>
+        <input class="fin" id="camt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" style="font-size:22px;font-weight:700">
+        <div class="err" id="cerr"></div>
+        <button class="btn" data-act="saveCash">💾 Save</button>
+      </div>`;
+    if (S.cash && S.cash.length){
+      h += `<div class="hist"><h3>Recent</h3><div class="card" style="padding:0">${S.cash.map(c=>`<div class="hrow"><span>${esc(prettyDate(c.date))}</span><b>AED ${esc(fmt(c.amount))}</b></div>`).join('')}</div></div>`;
+    }
+  }
+
+  $('#app').innerHTML = h;
+  $('#fab').innerHTML = fab;
+}
+
+const loading = () => `<div class="loading"><div class="spin"></div></div>`;
+const emptyItems = () => `<div class="empty"><b>No items yet</b>First add the items in <b style="display:inline">Current Stock</b>.<br><br><button class="btn" style="max-width:260px" data-go="stock">Go to Current Stock</button></div>`;
+const match = x => !S.q || x.name.toLowerCase().includes(S.q.toLowerCase());
+
+function itemRows(isIn){
+  const list = S.items.filter(match);
+  if (!list.length) return `<div class="empty">No item matches "${esc(S.q)}"</div>`;
+  return list.map(x=>{
+    const v = S.changes[x.id]||0;
+    const shown = v ? (isIn?'+':'−')+fmt(v) : '0';
+    return `<div class="row ${v?'changed':''} ${isIn?'in':'out'}" data-row="${esc(x.id)}">
+      <div class="nm"><b>${esc(x.name)}</b><small>In stock: ${esc(fmt(x.qty))}</small></div>
+      <div class="stepper">
+        <button class="minus" data-dec="${esc(x.id)}" aria-label="minus">−</button>
+        <span class="val ${v?(isIn?'pos':'neg'):'zero'}">${shown}</span>
+        <button class="plus" data-inc="${esc(x.id)}" aria-label="plus">+</button>
+      </div></div>`;
+  }).join('');
+}
+function stockRows(){
+  const list = S.items.filter(match);
+  if (!list.length) return `<div class="empty">No item matches "${esc(S.q)}"</div>`;
+  return list.map(x=>`<div class="row">
+      <div class="nm"><b>${esc(x.name)}</b></div>
+      <span class="qty ${Number(x.qty)<=0?'zero':''}">${esc(fmt(x.qty))}</span>
+      <button class="pencil" data-edit="${esc(x.id)}" aria-label="Edit ${esc(x.name)}">${PENCIL}</button>
+    </div>`).join('');
+}
+
+/* ---------- navigation ---------- */
+function go(page){
+  if ((S.page==='in'||S.page==='out') && changeCount() && page!==S.page){ confirmLeave(page); return; }
+  S.page=page; S.q=''; S.changes={}; render(); window.scrollTo(0,0);
+  if (page==='in'||page==='out'||page==='stock') loadItems();
+  if (page==='cash') call('getCash').then(c=>{ S.cash=c; if(S.page==='cash'){ const keepAmt=$('#camt')&&$('#camt').value, keepDate=$('#cdate')&&$('#cdate').value; render(); if(keepAmt) $('#camt').value=keepAmt; if(keepDate) $('#cdate').value=keepDate; } }).catch(()=>{});
+}
+function loadItems(){
+  call('getItems').then(items=>{ S.items=items; if(['in','out','stock'].includes(S.page)) render(); })
+    .catch(e=>{ toast('Could not load items. Check the internet.', true); });
+}
+function confirmLeave(page){
+  $('#layer').innerHTML = `<div class="modal"><div class="sheet"><h3>Leave without saving?</h3><p>You have ${changeCount()} change(s) that are not saved.</p>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">Stay</button><button class="btn danger" data-act="leave" data-to="${page}">Leave</button></div></div></div>`;
+}
+
+/* ---------- stepper ---------- */
+function step(id, dir){
+  // dir: +1 = more pieces in the change, -1 = fewer
+  const isIn = S.page==='in';
+  const it = S.items.find(x=>x.id===id); if(!it) return;
+  let v = (S.changes[id]||0) + dir;
+  if (v<0) v=0;
+  if (!isIn && v>Number(it.qty)){ v=Number(it.qty); toast(`Only ${fmt(it.qty)} ${it.name} in stock`, true); }
+  S.changes[id]=v;
+  const row=document.querySelector(`[data-row="${CSS.escape(id)}"]`);
+  if (row){ row.outerHTML = itemRowsFor([it], isIn); }
+  const n=changeCount();
+  $('#fab').innerHTML = `<button class="fab" data-act="save" ${n?'':'disabled'}>💾 Save${n?` <span class="badge">${n}</span>`:''}</button>`;
+}
+function itemRowsFor(list, isIn){ const keep=S.q; S.q=''; const saved=S.items; S.items=list; const h=itemRows(isIn); S.items=saved; S.q=keep; return h; }
+
+async function save(){
+  const isIn = S.page==='in', changes={};
+  Object.keys(S.changes).forEach(k=>{ if(S.changes[k]>0) changes[k]=S.changes[k]; });
+  if (!Object.keys(changes).length) return;
+  S.busy=true; render();
+  try{
+    const r = await call('saveMovement', isIn?'in':'out', changes);
+    S.items=r.items; S.changes={}; S.busy=false; render();
+    toast(`✓ Saved ${r.saved} item${r.saved===1?'':'s'}`);
+  }catch(e){ S.busy=false; render(); toast('Not saved: '+errMsg(e), true); }
+}
+
+/* ---------- add / edit item ---------- */
+function addForm(msg){
+  $('#layer').innerHTML = `<div class="modal"><div class="sheet">
+    <h3>＋ Add item</h3><p>Write the name and how many are in the store right now.</p>
+    <label class="lbl" for="fname">Item name</label>
+    <input class="fin" id="fname" placeholder="e.g. Almond milk 1L" autocomplete="off">
+    <label class="lbl" for="fqty">How many now</label>
+    <div class="qtyin"><button data-q="-1">−</button><input class="fin" id="fqty" type="number" inputmode="decimal" min="0" value="0"><button data-q="1">+</button></div>
+    <div class="err" id="ferr">${msg?`<span style="color:var(--green)">${esc(msg)}</span>`:''}</div>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="addItem">Add</button></div>
+  </div></div>`;
+  setTimeout(()=>{ const f=$('#fname'); if(f) f.focus(); }, 50);
+}
+function editForm(id){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  $('#layer').innerHTML = `<div class="modal"><div class="sheet">
+    <h3>✏️ Edit item</h3>
+    <label class="lbl" for="fname">Item name</label>
+    <input class="fin" id="fname" value="${esc(it.name)}" autocomplete="off">
+    <label class="lbl" for="fqty">Current stock</label>
+    <div class="qtyin"><button data-q="-1">−</button><input class="fin" id="fqty" type="number" inputmode="decimal" min="0" value="${esc(fmt(it.qty))}"><button data-q="1">+</button></div>
+    <div class="err" id="ferr"></div>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="saveEdit" data-id="${esc(id)}">Save</button></div>
+    <button class="btn danger" style="margin-top:10px" data-act="askDelete" data-id="${esc(id)}">Delete item</button>
+  </div></div>`;
+}
+async function submitAdd(){
+  const name=$('#fname').value.trim(), qty=$('#fqty').value;
+  if (!name){ $('#ferr').textContent='Write the item name'; return; }
+  const b=document.querySelector('[data-act="addItem"]'); b.disabled=true; b.textContent='Adding…';
+  try{ S.items = await call('addItem', name, qty); render(); addForm(`✓ ${name} added. Add the next one, or tap Done.`); }
+  catch(e){ b.disabled=false; b.textContent='Add'; $('#ferr').textContent=errMsg(e); }
+}
+async function submitEdit(id){
+  const name=$('#fname').value.trim(), qty=$('#fqty').value;
+  if (!name){ $('#ferr').textContent='Write the item name'; return; }
+  const b=document.querySelector('[data-act="saveEdit"]'); b.disabled=true; b.textContent='Saving…';
+  try{ S.items = await call('editItem', id, name, qty); $('#layer').innerHTML=''; render(); toast('✓ Saved'); }
+  catch(e){ b.disabled=false; b.textContent='Save'; $('#ferr').textContent=errMsg(e); }
+}
+function askDelete(id){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  $('#layer').innerHTML = `<div class="modal"><div class="sheet"><h3>Delete ${esc(it.name)}?</h3><p>It will be removed from the stock list. The history in the Google Sheet stays.</p>
+    <div class="rowbtns"><button class="btn ghost" data-act="close">Cancel</button><button class="btn danger" data-act="doDelete" data-id="${esc(id)}">Delete</button></div></div></div>`;
+}
+async function doDelete(id){
+  try{ S.items = await call('deleteItem', id); $('#layer').innerHTML=''; render(); toast('Deleted'); }
+  catch(e){ toast(errMsg(e), true); }
+}
+
+/* ---------- cash ---------- */
+async function submitCash(){
+  const d=$('#cdate').value, a=$('#camt').value, err=$('#cerr');
+  if (!d){ err.textContent='Pick a date'; return; }
+  if (a===''||isNaN(Number(a))||Number(a)<0){ err.textContent='Write the cash amount'; return; }
+  const b=document.querySelector('[data-act="saveCash"]'); b.disabled=true; b.textContent='Saving…';
+  try{ S.cash = await call('saveCash', d, a); render(); toast(`✓ Saved AED ${fmt(a)} for ${prettyDate(d)}`); }
+  catch(e){ b.disabled=false; b.textContent='💾 Save'; err.textContent=errMsg(e); }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e=>{
+  const el=e.target.closest('button'); if(!el) return;
+  const d=el.dataset;
+  if (d.go){ $('#layer').innerHTML=''; go(d.go); return; }
+  if (d.act==='home'){ go('home'); return; }
+  if (d.inc){ step(d.inc, S.page==='in'?+1:-1); return; }
+  if (d.dec){ step(d.dec, S.page==='in'?-1:+1); return; }
+  if (d.act==='save'){ save(); return; }
+  if (d.act==='addForm'){ addForm(); return; }
+  if (d.act==='addItem'){ submitAdd(); return; }
+  if (d.edit){ editForm(d.edit); return; }
+  if (d.act==='saveEdit'){ submitEdit(d.id); return; }
+  if (d.act==='askDelete'){ askDelete(d.id); return; }
+  if (d.act==='doDelete'){ doDelete(d.id); return; }
+  if (d.act==='close'){ $('#layer').innerHTML=''; return; }
+  if (d.act==='leave'){ $('#layer').innerHTML=''; S.changes={}; go(d.to); return; }
+  if (d.act==='saveCash'){ submitCash(); return; }
+  if (d.q){ const f=$('#fqty'); let v=(Number(f.value)||0)+Number(d.q); f.value=fmt(Math.max(0,v)); return; }
+});
+document.addEventListener('input', e=>{
+  if (e.target.id==='q'){
+    S.q=e.target.value; const L=$('#list'); if(!L) return;
+    L.innerHTML = S.page==='stock' ? stockRows() : itemRows(S.page==='in');
+  }
+});
+document.addEventListener('keydown', e=>{
+  if (e.key==='Enter' && (e.target.id==='fname'||e.target.id==='fqty')){
+    if (document.querySelector('[data-act="addItem"]')) submitAdd();
+    else { const b=document.querySelector('[data-act="saveEdit"]'); if(b) submitEdit(b.dataset.id); }
+  }
+});
+window.addEventListener('beforeunload', e=>{ if (changeCount()){ e.preventDefault(); e.returnValue=''; } });
+
+if (IS_DEMO){ const b=document.createElement('div'); b.textContent='Preview only — nothing is saved'; b.style.cssText='position:fixed;top:0;left:0;right:0;background:#ffd6ec;color:#111;text-align:center;font-size:13px;font-weight:600;padding:4px;z-index:70'; document.body.appendChild(b); document.body.style.paddingTop='22px'; }
+render();
+</script>
+</body>
+</html>
