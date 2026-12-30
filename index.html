@@ -105,6 +105,31 @@
   .loading{text-align:center;color:var(--muted);padding:60px 0}
   .spin{width:34px;height:34px;border:4px solid var(--pink);border-top-color:#111;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
   @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* categories */
+  .filters{display:grid;gap:8px;margin-bottom:12px;position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0}
+  .catsel{width:100%;border:2px solid #111;border-radius:14px;padding:12px 10px;background:#fff;font-size:16px;font-weight:600;font-family:inherit;color:var(--ink)}
+  .filters .search{margin:0;padding:10px 14px}
+  .group{margin-bottom:16px}
+  .ghead{font-weight:700;font-size:15px;margin:4px 2px 8px;display:flex;align-items:center;gap:6px}
+  .ghead span{background:#ece6e9;border-radius:999px;padding:0 8px;font-size:12.5px;color:var(--muted)}
+  select.fin{appearance:auto}
+  .hint{color:var(--muted);font-size:13.5px;margin:6px 2px 0}
+  /* recent changes */
+  .recent{margin-top:20px;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+  .recent-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .recent-h b{font-size:16px}
+  .refresh{border:0;background:#f1edef;width:34px;height:34px;border-radius:10px;font-size:18px}
+  .recent-box{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .rrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #f3eef0}
+  .rrow:first-child{border-top:0}
+  .ric{font-size:18px;width:24px;text-align:center;flex:none}
+  .rtx{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+  .rtx b{font-weight:600}
+  .rtx small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+  .rb{flex:none;font-weight:700;font-size:14px;padding:3px 9px;border-radius:999px;background:#f1edef}
+  .rb.pos{background:var(--green-soft);color:var(--green)} .rb.neg{background:var(--red-soft);color:var(--red)} .rb.cash{background:#111;color:#fff}
+  .rempty{color:var(--muted);text-align:center;padding:24px 14px;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -115,15 +140,18 @@
 <script>
 const LOGO = "data:image/jpeg;base64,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";
 const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const CATEGORIES = ['Powder','Fruits','Fizzy drinks','Coffee','Liquid','Extra','Gym accessories','Supplies'];
+const CAT_ICON = {'Powder':'💪','Fruits':'🍓','Fizzy drinks':'🥤','Coffee':'☕','Liquid':'🥛','Extra':'🍯','Gym accessories':'🎀','Supplies':'🧻','Other':'📦'};
 
-/* ---------- server bridge (demo data when opened outside Apps Script) ---------- */
+/* ---------- server bridge ---------- */
 // Google Apps Script data door (saves to the "Lift & Glow – Shift Reports" Google Sheet)
 const API_URL = 'https://script.google.com/macros/s/AKfycbz7otqtpuotEU4vpK16413V2CrE7AXjS40L9Qpje5LGzrtZLQW4Zgod25xcSPtdJYam/exec';
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const IS_DEMO = !IS_GAS && (location.protocol === 'file:' || /[?&]demo\b/.test(location.search));
+// Real data only on the GitHub address; anywhere else (previews, files) runs on sample data.
+const IS_DEMO = !IS_GAS && (!/(^|\.)github\.io$/.test(location.hostname) || /[?&]demo\b/.test(location.search));
 async function call(fn, ...args){
   if (IS_GAS) return new Promise((res, rej)=> google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e))[fn](...args));
-  if (IS_DEMO) { await new Promise(r=>setTimeout(r,250)); return DEMO[fn](...args); }
+  if (IS_DEMO) { await new Promise(r=>setTimeout(r,200)); return DEMO[fn](...args); }
   let r;
   try {
     r = await fetch(API_URL, { method:'POST', redirect:'follow', credentials:'omit',
@@ -133,30 +161,59 @@ async function call(fn, ...args){
   if (!data.ok) throw new Error(data.error || 'Something went wrong');
   return data.result;
 }
-let DEMO_ITEMS = [], DEMO_CASH = [];
+
+/* ---------- demo data (preview only) ---------- */
+let DEMO_ITEMS = [
+  {id:'a1',name:'Red Bull classic',qty:34,cat:'Fizzy drinks'},{id:'a2',name:'Monster white',qty:5,cat:'Fizzy drinks'},
+  {id:'a3',name:'Sparkling water',qty:26,cat:'Fizzy drinks'},{id:'a4',name:'Hydrate peach',qty:11,cat:'Powder'},
+  {id:'a5',name:'Collagen',qty:2,cat:'Powder'},{id:'a6',name:'Fresh avocado',qty:13,cat:'Fruits'},
+  {id:'a7',name:'Acai gallon',qty:1,cat:'Fruits'},{id:'a8',name:'Espresso intenso',qty:14,cat:'Coffee'},
+  {id:'a9',name:'Fat free milk',qty:4,cat:'Liquid'},{id:'b1',name:'Bottled water 500ml',qty:8,cat:'Liquid'},
+  {id:'b2',name:'Peanut butter',qty:1,cat:'Extra'},{id:'b3',name:'Pink shaker',qty:4,cat:'Gym accessories'},
+  {id:'b4',name:'Hair tie small',qty:28,cat:'Gym accessories'},{id:'b5',name:'Trash bag',qty:1,cat:'Supplies'}];
+let DEMO_CASH = [{date:'2026-12-30',amount:697.5}];
+let DEMO_LOG = [
+  {when:'2026-12-30 19:47',action:'New item',item:'Fairy dishwashing liquid 1L',change:1,after:1},
+  {when:'2026-12-30 19:44',action:'Out / discard',item:'Fat free milk',change:-1,after:4},
+  {when:'2026-12-30 19:42',action:'Cash saved',item:'Cash for 2026-12-30',change:697.5,after:''},
+  {when:'2026-12-30 17:33',action:'Stock edited',item:'Hydrate passion',change:-1,after:9},
+  {when:'2026-12-30 17:31',action:'Stock edited',item:'Hydrate grapefruit',change:3,after:26}];
+function demoLog(action,item,change,after,old){ const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  DEMO_LOG.unshift({when:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,action,item,change,after,old}); }
 const DEMO = {
   getItems(){ return DEMO_ITEMS.map(x=>({...x})); },
-  addItem(name, qty){ name=String(name).trim(); if(!name) throw new Error('Write the item name');
+  getHome(){ return {recent: DEMO_LOG.slice(0,60)}; },
+  addItem(name, qty, cat){ name=String(name).replace(/\s+/g,' ').trim(); if(!name) throw new Error('Write the item name');
     if (DEMO_ITEMS.some(x=>x.name.toLowerCase()===name.toLowerCase())) throw new Error('"'+name+'" is already in the list');
-    DEMO_ITEMS.push({id:'i'+Date.now()+Math.random(), name, qty:Number(qty)||0}); return DEMO.getItems(); },
-  editItem(id, name, qty){ const it=DEMO_ITEMS.find(x=>x.id===id); it.name=name; it.qty=Number(qty)||0; return DEMO.getItems(); },
-  deleteItem(id){ DEMO_ITEMS=DEMO_ITEMS.filter(x=>x.id!==id); return DEMO.getItems(); },
-  saveMovement(mode, ch){ let n=0; DEMO_ITEMS.forEach(it=>{ const v=Number(ch[it.id])||0; if(!v) return; it.qty = mode==='in'? it.qty+v : Math.max(0,it.qty-v); n++; }); return {saved:n, items:DEMO.getItems()}; },
-  saveCash(d,a){ DEMO_CASH.unshift({date:d, amount:Number(a)}); return DEMO_CASH.slice(0,14); },
+    DEMO_ITEMS.push({id:'i'+Date.now()+Math.random(), name, qty:Number(qty)||0, cat:cat||'Other'}); demoLog('New item',name,Number(qty)||0,Number(qty)||0); return DEMO.getItems(); },
+  editItem(id, name, qty, cat){ const it=DEMO_ITEMS.find(x=>x.id===id); const q=Number(qty)||0;
+    if (it.name!==name) demoLog('Renamed', it.name+' → '+name, '', q);
+    if (it.qty!==q) demoLog('Stock edited', name, q-it.qty, q);
+    if (it.cat!==cat) demoLog('Category changed', name+' → '+cat, '', q);
+    it.name=name; it.qty=q; it.cat=cat; return DEMO.getItems(); },
+  deleteItem(id){ const it=DEMO_ITEMS.find(x=>x.id===id); DEMO_ITEMS=DEMO_ITEMS.filter(x=>x.id!==id); if(it) demoLog('Deleted',it.name,-it.qty,0); return DEMO.getItems(); },
+  saveMovement(mode, ch){ let n=0; DEMO_ITEMS.forEach(it=>{ const v=Number(ch[it.id])||0; if(!v) return; const d = mode==='in'? v : -Math.min(v,it.qty); it.qty+=d; n++; demoLog(mode==='in'?'Received':'Out / discard', it.name, d, it.qty); }); return {saved:n, items:DEMO.getItems()}; },
+  saveCash(d,a){ const ex=DEMO_CASH.find(c=>c.date===d); if(ex){ demoLog('Cash updated','Cash for '+d,Number(a),'',ex.amount); ex.amount=Number(a); } else { DEMO_CASH.unshift({date:d, amount:Number(a)}); demoLog('Cash saved','Cash for '+d,Number(a),''); } return DEMO_CASH.slice(0,14); },
   getCash(){ return DEMO_CASH.slice(0,14); }
 };
 
 /* ---------- state ---------- */
-const S = { page:'home', items:null, changes:{}, q:'', cash:null, busy:false };
+const S = { page:'home', items:null, changes:{}, q:'', cat:'All', cash:null, recent:null, busy:false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => { n = Number(n)||0; return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/,'').replace(/\.$/,''); };
 function today(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
 function prettyDate(iso){ const [y,m,d]=String(iso).split('-').map(Number); if(!y) return iso;
   return new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d))); }
+function shortWhen(s){ const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/); if(!m) return s;
+  const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2])-1];
+  const isToday = `${m[1]}-${m[2]}-${m[3]}`===today();
+  return (isToday?'Today':`${Number(m[3])} ${mon}`)+', '+m[4]; }
 function toast(msg, bad){ const d=document.createElement('div'); d.className='toast'+(bad?' bad':''); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 function errMsg(e){ return (e && (e.message||e)) ? String(e.message||e).replace(/^Error:\s*/,'') : 'Something went wrong. Try again.'; }
 const changeCount = () => Object.values(S.changes).filter(v=>v>0).length;
+const catOf = x => CATEGORIES.includes(x.cat) ? x.cat : 'Other';
+const allCats = () => { const c=[...CATEGORIES]; if (S.items && S.items.some(x=>catOf(x)==='Other')) c.push('Other'); return c; };
 
 /* ---------- render ---------- */
 function header(title){
@@ -175,7 +232,9 @@ function render(){
         <button class="tile out" data-go="out"><span class="ic">🗑️</span><span>Out / Discard<small>Used up or thrown away</small></span></button>
         <button class="tile stock" data-go="stock"><span class="ic">📋</span><span>Current Stock<small>See &amp; edit items</small></span></button>
         <button class="tile cash" data-go="cash"><span class="ic">💵</span><span>Cash<small>Cash in the register</small></span></button>
-      </div>`;
+      </div>
+      <div class="recent"><div class="recent-h"><b>🕒 Recent changes</b><button class="refresh" data-act="refresh" aria-label="Refresh">↻</button></div>
+        <div class="recent-box" id="recent">${recentHtml()}</div></div>`;
   }
 
   else if (p==='in' || p==='out'){
@@ -186,10 +245,9 @@ function render(){
     if (!S.items){ h += loading(); }
     else if (!S.items.length){ h += emptyItems(); }
     else {
-      h += `<input class="search" id="q" placeholder="🔍 Search items" value="${esc(S.q)}">`;
-      h += `<div class="list" id="list">${itemRows(isIn)}</div>`;
+      h += filters() + `<div id="list">${listHtml(x=>rowHtml(x,isIn))}</div>`;
       const n=changeCount();
-      fab = `<button class="fab" data-act="save" ${n&&!S.busy?'':'disabled'}>${S.busy?'Saving…':'💾 Save'}${n&&!S.busy?` <span class="badge">${n}</span>`:''}</button>`;
+      fab = fabHtml(n);
     }
   }
 
@@ -197,14 +255,11 @@ function render(){
     h = header('Current Stock') + `<h1>📋 Current Stock</h1>`;
     if (!S.items){ h += loading(); }
     else {
-      const total = S.items.reduce((a,x)=>a+(Number(x.qty)||0),0);
       h += `<button class="addbtn" data-act="addForm">＋ Add item</button>`;
       if (!S.items.length){
         h += `<div class="empty"><b>No items yet</b>Tap <b style="display:inline">＋ Add item</b> and add everything in the store, one by one, with how many there are right now.</div>`;
       } else {
-        h += `<div class="total"><span>${S.items.length} item${S.items.length===1?'':'s'} · total pieces</span><b>${fmt(total)}</b></div>
-          <input class="search" id="q" placeholder="🔍 Search items" value="${esc(S.q)}">
-          <div class="list" id="list">${stockRows()}</div>`;
+        h += `<div class="total" id="total">${totalHtml()}</div>` + filters() + `<div id="list">${listHtml(stockRowHtml)}</div>`;
       }
     }
   }
@@ -216,6 +271,7 @@ function render(){
         <input class="fin" id="cdate" type="date" value="${today()}" max="${today()}">
         <label class="lbl" for="camt">Cash in register (AED)</label>
         <input class="fin" id="camt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" style="font-size:22px;font-weight:700">
+        <p class="hint">Saving a date that's already there updates it.</p>
         <div class="err" id="cerr"></div>
         <button class="btn" data-act="saveCash">💾 Save</button>
       </div>`;
@@ -230,37 +286,84 @@ function render(){
 
 const loading = () => `<div class="loading"><div class="spin"></div></div>`;
 const emptyItems = () => `<div class="empty"><b>No items yet</b>First add the items in <b style="display:inline">Current Stock</b>.<br><br><button class="btn" style="max-width:260px" data-go="stock">Go to Current Stock</button></div>`;
-const match = x => !S.q || x.name.toLowerCase().includes(S.q.toLowerCase());
+const fabHtml = n => `<button class="fab" data-act="save" ${n&&!S.busy?'':'disabled'}>${S.busy?'Saving…':'💾 Save'}${n&&!S.busy?` <span class="badge">${n}</span>`:''}</button>`;
 
-function itemRows(isIn){
+function filters(){
+  const count = c => S.items.filter(x=>catOf(x)===c).length;
+  return `<div class="filters">
+    <select id="cat" class="catsel" aria-label="Category">
+      <option value="All" ${S.cat==='All'?'selected':''}>📂 All categories (${S.items.length})</option>
+      ${allCats().map(c=>`<option value="${esc(c)}" ${S.cat===c?'selected':''}>${CAT_ICON[c]} ${esc(c)} (${count(c)})</option>`).join('')}
+    </select>
+    <input class="search" id="q" placeholder="🔍 Search" value="${esc(S.q)}">
+  </div>`;
+}
+const match = x => (!S.q || x.name.toLowerCase().includes(S.q.toLowerCase())) && (S.cat==='All' || catOf(x)===S.cat);
+
+function listHtml(rowFn){
   const list = S.items.filter(match);
-  if (!list.length) return `<div class="empty">No item matches "${esc(S.q)}"</div>`;
-  return list.map(x=>{
-    const v = S.changes[x.id]||0;
-    const shown = v ? (isIn?'+':'−')+fmt(v) : '0';
-    return `<div class="row ${v?'changed':''} ${isIn?'in':'out'}" data-row="${esc(x.id)}">
-      <div class="nm"><b>${esc(x.name)}</b><small>In stock: ${esc(fmt(x.qty))}</small></div>
-      <div class="stepper">
-        <button class="minus" data-dec="${esc(x.id)}" aria-label="minus">−</button>
-        <span class="val ${v?(isIn?'pos':'neg'):'zero'}">${shown}</span>
-        <button class="plus" data-inc="${esc(x.id)}" aria-label="plus">+</button>
-      </div></div>`;
+  if (!list.length) return `<div class="empty">${S.q?`No item matches "${esc(S.q)}"`:'No items in this category yet.'}</div>`;
+  return allCats().map(c=>{
+    const g = list.filter(x=>catOf(x)===c);
+    if (!g.length) return '';
+    return `<div class="group"><div class="ghead">${CAT_ICON[c]} ${esc(c)} <span>${g.length}</span></div><div class="list">${g.map(rowFn).join('')}</div></div>`;
   }).join('');
 }
-function stockRows(){
-  const list = S.items.filter(match);
-  if (!list.length) return `<div class="empty">No item matches "${esc(S.q)}"</div>`;
-  return list.map(x=>`<div class="row">
-      <div class="nm"><b>${esc(x.name)}</b></div>
-      <span class="qty ${Number(x.qty)<=0?'zero':''}">${esc(fmt(x.qty))}</span>
-      <button class="pencil" data-edit="${esc(x.id)}" aria-label="Edit ${esc(x.name)}">${PENCIL}</button>
-    </div>`).join('');
+
+function rowHtml(x, isIn){
+  const v = S.changes[x.id]||0;
+  const shown = v ? (isIn?'+':'−')+fmt(v) : '0';
+  return `<div class="row ${v?'changed':''} ${isIn?'in':'out'}" data-row="${esc(x.id)}">
+    <div class="nm"><b>${esc(x.name)}</b><small>In stock: ${esc(fmt(x.qty))}</small></div>
+    <div class="stepper">
+      <button class="minus" data-dec="${esc(x.id)}" aria-label="minus">−</button>
+      <span class="val ${v?(isIn?'pos':'neg'):'zero'}">${shown}</span>
+      <button class="plus" data-inc="${esc(x.id)}" aria-label="plus">+</button>
+    </div></div>`;
+}
+function stockRowHtml(x){
+  return `<div class="row">
+    <div class="nm"><b>${esc(x.name)}</b></div>
+    <span class="qty ${Number(x.qty)<=0?'zero':''}">${esc(fmt(x.qty))}</span>
+    <button class="pencil" data-edit="${esc(x.id)}" aria-label="Edit ${esc(x.name)}">${PENCIL}</button>
+  </div>`;
+}
+function totalHtml(){
+  const list = S.items.filter(x=>S.cat==='All'||catOf(x)===S.cat);
+  const total = list.reduce((a,x)=>a+(Number(x.qty)||0),0);
+  return `<span>${S.cat==='All'?'All':esc(S.cat)} · ${list.length} item${list.length===1?'':'s'} · total pieces</span><b>${fmt(total)}</b>`;
+}
+
+/* ---------- recent changes ---------- */
+function recentHtml(){
+  if (!S.recent) return `<div class="loading" style="padding:24px 0"><div class="spin"></div></div>`;
+  if (!S.recent.length) return `<div class="rempty">Nothing yet. Changes will show here.</div>`;
+  return S.recent.map(r=>{
+    const a=r.action, ch=Number(r.change)||0;
+    let ic='•', cls='', text='', badge='';
+    if (a==='Received'){ ic='📦'; cls='pos'; text=`Received <b>${esc(r.item)}</b>`; badge=`+${fmt(ch)}`; }
+    else if (a==='Out / discard'){ ic='🗑️'; cls='neg'; text=`Out <b>${esc(r.item)}</b>`; badge=`−${fmt(-ch)}`; }
+    else if (a==='New item'){ ic='✨'; cls='pos'; text=`New item <b>${esc(r.item)}</b>`; badge=`${fmt(ch)}`; }
+    else if (a==='Stock edited'){ ic='✏️'; cls=ch<0?'neg':'pos'; text=`Stock changed <b>${esc(r.item)}</b> to ${esc(fmt(r.after))}`; badge=(ch>0?'+':'−')+fmt(Math.abs(ch)); }
+    else if (a==='Renamed'){ ic='✏️'; text=`Renamed <b>${esc(r.item)}</b>`; }
+    else if (a==='Category changed'){ ic='📂'; text=`Category <b>${esc(r.item)}</b>`; }
+    else if (a==='Deleted'){ ic='❌'; cls='neg'; text=`Deleted <b>${esc(r.item)}</b>`; }
+    else if (a==='Cash saved'){ ic='💵'; cls='cash'; text=`Cash for <b>${esc(prettyDate(String(r.item).replace('Cash for ','')))}</b>`; badge=`AED ${fmt(ch)}`; }
+    else if (a==='Cash updated'){ ic='💵'; cls='cash'; text=`Cash updated for <b>${esc(prettyDate(String(r.item).replace('Cash for ','')))}</b>${r.old!==''&&r.old!=null?` (was ${esc(fmt(r.old))})`:''}`; badge=`AED ${fmt(ch)}`; }
+    else { text=`${esc(a)} <b>${esc(r.item)}</b>`; }
+    return `<div class="rrow"><span class="ric">${ic}</span><div class="rtx">${text}<small>${esc(shortWhen(r.when))}</small></div>${badge?`<span class="rb ${cls}">${badge}</span>`:''}</div>`;
+  }).join('');
+}
+function loadRecent(){
+  call('getHome').then(r=>{ S.recent=r.recent||[]; const el=$('#recent'); if(el && S.page==='home') el.innerHTML=recentHtml(); })
+    .catch(()=>{ const el=$('#recent'); if(el && S.page==='home') el.innerHTML=`<div class="rempty">Could not load. Tap ↻ to try again.</div>`; });
 }
 
 /* ---------- navigation ---------- */
 function go(page){
   if ((S.page==='in'||S.page==='out') && changeCount() && page!==S.page){ confirmLeave(page); return; }
   S.page=page; S.q=''; S.changes={}; render(); window.scrollTo(0,0);
+  if (page==='home') loadRecent();
   if (page==='in'||page==='out'||page==='stock') loadItems();
   if (page==='cash') call('getCash').then(c=>{ S.cash=c; if(S.page==='cash'){ const keepAmt=$('#camt')&&$('#camt').value, keepDate=$('#cdate')&&$('#cdate').value; render(); if(keepAmt) $('#camt').value=keepAmt; if(keepDate) $('#cdate').value=keepDate; } }).catch(()=>{});
 }
@@ -272,10 +375,14 @@ function confirmLeave(page){
   $('#layer').innerHTML = `<div class="modal"><div class="sheet"><h3>Leave without saving?</h3><p>You have ${changeCount()} change(s) that are not saved.</p>
     <div class="rowbtns"><button class="btn ghost" data-act="close">Stay</button><button class="btn danger" data-act="leave" data-to="${page}">Leave</button></div></div></div>`;
 }
+function refreshList(){
+  const L=$('#list'); if(!L) return;
+  L.innerHTML = S.page==='stock' ? listHtml(stockRowHtml) : listHtml(x=>rowHtml(x,S.page==='in'));
+  const T=$('#total'); if (T) T.innerHTML=totalHtml();
+}
 
 /* ---------- stepper ---------- */
 function step(id, dir){
-  // dir: +1 = more pieces in the change, -1 = fewer
   const isIn = S.page==='in';
   const it = S.items.find(x=>x.id===id); if(!it) return;
   let v = (S.changes[id]||0) + dir;
@@ -283,30 +390,35 @@ function step(id, dir){
   if (!isIn && v>Number(it.qty)){ v=Number(it.qty); toast(`Only ${fmt(it.qty)} ${it.name} in stock`, true); }
   S.changes[id]=v;
   const row=document.querySelector(`[data-row="${CSS.escape(id)}"]`);
-  if (row){ row.outerHTML = itemRowsFor([it], isIn); }
-  const n=changeCount();
-  $('#fab').innerHTML = `<button class="fab" data-act="save" ${n?'':'disabled'}>💾 Save${n?` <span class="badge">${n}</span>`:''}</button>`;
+  if (row) row.outerHTML = rowHtml(it, isIn);
+  $('#fab').innerHTML = fabHtml(changeCount());
 }
-function itemRowsFor(list, isIn){ const keep=S.q; S.q=''; const saved=S.items; S.items=list; const h=itemRows(isIn); S.items=saved; S.q=keep; return h; }
 
 async function save(){
   const isIn = S.page==='in', changes={};
   Object.keys(S.changes).forEach(k=>{ if(S.changes[k]>0) changes[k]=S.changes[k]; });
   if (!Object.keys(changes).length) return;
-  S.busy=true; render();
+  S.busy=true; $('#fab').innerHTML = fabHtml(0);
   try{
     const r = await call('saveMovement', isIn?'in':'out', changes);
     S.items=r.items; S.changes={}; S.busy=false; render();
     toast(`✓ Saved ${r.saved} item${r.saved===1?'':'s'}`);
-  }catch(e){ S.busy=false; render(); toast('Not saved: '+errMsg(e), true); }
+  }catch(e){ S.busy=false; $('#fab').innerHTML = fabHtml(changeCount()); toast('Not saved: '+errMsg(e), true); }
 }
 
 /* ---------- add / edit item ---------- */
-function addForm(msg){
+function catSelect(current){
+  return `<select class="fin" id="fcat">${CATEGORIES.map(c=>`<option value="${esc(c)}" ${current===c?'selected':''}>${CAT_ICON[c]} ${esc(c)}</option>`).join('')}
+    ${current==='Other'||!CATEGORIES.includes(current)?`<option value="Other" selected>📦 Other (pick a category)</option>`:''}</select>`;
+}
+function addForm(msg, keepCat){
+  const cat = keepCat || (S.cat!=='All' && CATEGORIES.includes(S.cat) ? S.cat : CATEGORIES[0]);
   $('#layer').innerHTML = `<div class="modal"><div class="sheet">
-    <h3>＋ Add item</h3><p>Write the name and how many are in the store right now.</p>
+    <h3>＋ Add item</h3><p>Write the name, pick the category, and how many are in the store right now.</p>
     <label class="lbl" for="fname">Item name</label>
     <input class="fin" id="fname" placeholder="e.g. Almond milk 1L" autocomplete="off">
+    <label class="lbl" for="fcat">Category</label>
+    ${catSelect(cat)}
     <label class="lbl" for="fqty">How many now</label>
     <div class="qtyin"><button data-q="-1">−</button><input class="fin" id="fqty" type="number" inputmode="decimal" min="0" value="0"><button data-q="1">+</button></div>
     <div class="err" id="ferr">${msg?`<span style="color:var(--green)">${esc(msg)}</span>`:''}</div>
@@ -320,6 +432,8 @@ function editForm(id){
     <h3>✏️ Edit item</h3>
     <label class="lbl" for="fname">Item name</label>
     <input class="fin" id="fname" value="${esc(it.name)}" autocomplete="off">
+    <label class="lbl" for="fcat">Category</label>
+    ${catSelect(catOf(it))}
     <label class="lbl" for="fqty">Current stock</label>
     <div class="qtyin"><button data-q="-1">−</button><input class="fin" id="fqty" type="number" inputmode="decimal" min="0" value="${esc(fmt(it.qty))}"><button data-q="1">+</button></div>
     <div class="err" id="ferr"></div>
@@ -328,17 +442,17 @@ function editForm(id){
   </div></div>`;
 }
 async function submitAdd(){
-  const name=$('#fname').value.trim(), qty=$('#fqty').value;
+  const name=$('#fname').value.trim(), qty=$('#fqty').value, cat=$('#fcat').value;
   if (!name){ $('#ferr').textContent='Write the item name'; return; }
   const b=document.querySelector('[data-act="addItem"]'); b.disabled=true; b.textContent='Adding…';
-  try{ S.items = await call('addItem', name, qty); render(); addForm(`✓ ${name} added. Add the next one, or tap Done.`); }
+  try{ S.items = await call('addItem', name, qty, cat); render(); addForm(`✓ ${name} added to ${cat}. Add the next one, or tap Done.`, cat); }
   catch(e){ b.disabled=false; b.textContent='Add'; $('#ferr').textContent=errMsg(e); }
 }
 async function submitEdit(id){
-  const name=$('#fname').value.trim(), qty=$('#fqty').value;
+  const name=$('#fname').value.trim(), qty=$('#fqty').value, cat=$('#fcat').value;
   if (!name){ $('#ferr').textContent='Write the item name'; return; }
   const b=document.querySelector('[data-act="saveEdit"]'); b.disabled=true; b.textContent='Saving…';
-  try{ S.items = await call('editItem', id, name, qty); $('#layer').innerHTML=''; render(); toast('✓ Saved'); }
+  try{ S.items = await call('editItem', id, name, qty, cat); $('#layer').innerHTML=''; render(); toast('✓ Saved'); }
   catch(e){ b.disabled=false; b.textContent='Save'; $('#ferr').textContent=errMsg(e); }
 }
 function askDelete(id){
@@ -367,6 +481,7 @@ document.addEventListener('click', e=>{
   const d=el.dataset;
   if (d.go){ $('#layer').innerHTML=''; go(d.go); return; }
   if (d.act==='home'){ go('home'); return; }
+  if (d.act==='refresh'){ S.recent=null; $('#recent').innerHTML=recentHtml(); loadRecent(); return; }
   if (d.inc){ step(d.inc, S.page==='in'?+1:-1); return; }
   if (d.dec){ step(d.dec, S.page==='in'?-1:+1); return; }
   if (d.act==='save'){ save(); return; }
@@ -382,10 +497,10 @@ document.addEventListener('click', e=>{
   if (d.q){ const f=$('#fqty'); let v=(Number(f.value)||0)+Number(d.q); f.value=fmt(Math.max(0,v)); return; }
 });
 document.addEventListener('input', e=>{
-  if (e.target.id==='q'){
-    S.q=e.target.value; const L=$('#list'); if(!L) return;
-    L.innerHTML = S.page==='stock' ? stockRows() : itemRows(S.page==='in');
-  }
+  if (e.target.id==='q'){ S.q=e.target.value; refreshList(); }
+});
+document.addEventListener('change', e=>{
+  if (e.target.id==='cat'){ S.cat=e.target.value; refreshList(); window.scrollTo({top:0,behavior:'smooth'}); }
 });
 document.addEventListener('keydown', e=>{
   if (e.key==='Enter' && (e.target.id==='fname'||e.target.id==='fqty')){
@@ -397,6 +512,7 @@ window.addEventListener('beforeunload', e=>{ if (changeCount()){ e.preventDefaul
 
 if (IS_DEMO){ const b=document.createElement('div'); b.textContent='Preview only — nothing is saved'; b.style.cssText='position:fixed;top:0;left:0;right:0;background:#ffd6ec;color:#111;text-align:center;font-size:13px;font-weight:600;padding:4px;z-index:70'; document.body.appendChild(b); document.body.style.paddingTop='22px'; }
 render();
+loadRecent();
 </script>
 </body>
 </html>
